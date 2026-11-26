@@ -1,13 +1,16 @@
-import Link from 'next/link';
+import Image from "next/image";
+import Link from "next/link";
 
 export default function ImageBand() {
   return (
     <section className="image-band reveal">
       <div className="image-band-media">
-        <img
-          src="/images/notary-signing.jpg"
-          alt="Notary sealing a document at a wooden desk"
-          loading="lazy"
+        <Image
+          src="/images/notary-modern-pen-wax-seal.jpg"
+          alt="A modern pen resting beside a burgundy wax seal on a notarized document"
+          fill
+          sizes="(max-width: 900px) 100vw, 50vw"
+          className="image-band-image"
         />
         <span className="image-band-tag">Verified · In Person</span>
       </div>
@@ -24,6 +27,14 @@ export default function ImageBand() {
           <li><i>02</i> Dual-verification of identity</li>
           <li><i>03</i> Same-day appointment windows</li>
         </ul>
+
+        {/* CLIENT: exact California notary legal wording goes here */}
+        <p className="image-band-legal">
+          {/* TODO: paste the client's exact California legal wording here.
+              e.g. "A notary public is a public officer appointed and
+              commissioned by the Secretary of State..." — use her verbatim text. */}
+        </p>
+
         <Link href="/process" className="text-link">
           See the process <span>→</span>
         </Link>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, ShieldCheck } from "lucide-react";
 import { Eyebrow } from "@/components/site-shell";
+
 function Hero() {
   return (
     <section className="hero">
@@ -34,9 +35,10 @@ function Hero() {
       </div>
 
       <div className="hero-image-wrap border border-2 border-cream">
+        {/* Client reference: MODERN pen + wax seal */}
         <Image
           src="/notary-editorial.png"
-          alt="Fountain pen and burgundy wax seal on warm ivory stationery"
+          alt="A modern pen resting beside a burgundy wax seal on warm ivory stationery"
           fill
           priority
           sizes="(max-width: 900px) 100vw, 55vw"

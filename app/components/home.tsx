@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
   Clock3,
   Languages,
@@ -30,7 +29,6 @@ export default function Home() {
           <span className="intro-number">01 — 06</span>
         </section>
         <Wehelp />
-
         <section className="why-section">
           <div className="why-title">
             <Eyebrow>THE AURELIA DIFFERENCE</Eyebrow>
@@ -50,8 +48,8 @@ export default function Home() {
               <div>
                 <h3>We come to you</h3>
                 <p>
-                  Your home, office, or a convenient meeting point across San
-                  Francisco and San Mateo Counties.
+                  Your home, office, or hospital across San Francisco and San
+                  Mateo Counties.
                 </p>
               </div>
               <MapPin />
@@ -80,10 +78,7 @@ export default function Home() {
             </article>
           </div>
         </section>
-
-      
         <Fewstep/>
-
         <section className="areas-band">
           <div>
             <Eyebrow>ROOTED IN THE BAY</Eyebrow>
@@ -103,9 +98,7 @@ export default function Home() {
             <span>Contra Costa</span>
           </div>
         </section>
-
         <Straightforward />
-
         <section className="closing-cta">
           <span className="seal-mark">A</span>
           <Eyebrow>HERE WHEN YOU NEED US</Eyebrow>

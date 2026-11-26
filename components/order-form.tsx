@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 import { Eyebrow } from "@/components/site-shell";
 
+const CONTACT_EMAIL = "irina.notary@gmail.com";
+const CONTACT_PHONE = "(650) 291-1514";
+const CONTACT_PHONE_HREF = "tel:6502911514";
+
 const steps = ["Service", "Your details", "Service details", "Documents", "Review"];
 
 type FormValues = {
@@ -95,12 +99,19 @@ export function OrderForm() {
         : !form.country || !form.docType || !form.pickup || !form.delivery)
     )
       return false;
+    // Apostille requires the signature page to be attached
+    if (step === 3 && form.service === "Apostille" && files.length === 0)
+      return false;
     return true;
   };
 
   const next = () => {
     if (!canContinue()) {
-      setError("Please complete the required fields before continuing.");
+      setError(
+        step === 3 && form.service === "Apostille"
+          ? "Please upload the signature page before continuing."
+          : "Please complete the required fields before continuing.",
+      );
       return;
     }
     setError("");
@@ -142,7 +153,7 @@ Estimated Price: $${price}
 ---------------------------------
     `.trim();
 
-    const mailtoLink = `mailto:ilazo@changemtg.com?subject=New Order: ${
+    const mailtoLink = `mailto:${CONTACT_EMAIL}?subject=New Order: ${
       form.service
     } for ${form.name}&body=${encodeURIComponent(emailBody)}`;
     window.location.href = mailtoLink;
@@ -161,12 +172,12 @@ Estimated Price: $${price}
         <h2>Thank you, {form.name.split(" ")[0]}.</h2>
         <p>
           Your email client has been opened with your order details addressed to{" "}
-          <strong>ilazo@changemtg.com</strong>.
+          <strong>{CONTACT_EMAIL}</strong>.
           <br />
           <br />
           If it did not open automatically, please send your request to{" "}
-          <a href="mailto:ilazo@changemtg.com" className="underline font-bold">
-            ilazo@changemtg.com
+          <a href={`mailto:${CONTACT_EMAIL}`} className="underline font-bold">
+            {CONTACT_EMAIL}
           </a>
           .
         </p>
@@ -203,7 +214,7 @@ Estimated Price: $${price}
             </span>
           </div>
           <p className="aside-contact">
-            Questions? <a href="mailto:ilazo@changemtg.com">Get in touch</a>
+            Questions? <a href={`mailto:${CONTACT_EMAIL}`}>Get in touch</a>
           </p>
         </aside>
 
@@ -465,15 +476,28 @@ Estimated Price: $${price}
               <p className="eyebrow">
                 <span /> STEP 04
               </p>
-              <h2>A note about your documents.</h2>
+              <h2>
+                {form.service === "Apostille"
+                  ? "Upload your signature page."
+                  : "A note about your documents."}
+              </h2>
               <p className="upload-copy">
-                Please upload image of the signature page only to ensure
-                Apostille can be properly processed.
-                <br />
-                <br />
-                If you want to omit personal information for privacy reasons,
-                you can upload just the part of the document with the signature
-                line that requires notarization.
+                {form.service === "Apostille" ? (
+                  <>
+                    Please upload an image of the signature page only, so your
+                    Apostille can be properly processed.
+                    <br />
+                    <br />
+                    For privacy reasons, you may omit personal information and
+                    upload only the portion of the document containing the
+                    signature line that requires notarization.
+                  </>
+                ) : (
+                  <>
+                    Upload any documents you’d like us to review ahead of your
+                    appointment. A scanned copy or clear photo is fine.
+                  </>
+                )}
               </p>
               <label className="upload-box">
                 <input
@@ -485,7 +509,11 @@ Estimated Price: $${price}
                 <span className="upload-icon">
                   <Upload />
                 </span>
-                <strong>Choose files or drag them here</strong>
+                <strong>
+                  {form.service === "Apostille"
+                    ? "Upload the signature page"
+                    : "Choose files or drag them here"}
+                </strong>
                 <small>
                   PDF, JPG, PNG, WEBP · up to 10 MB each · 5 files max
                 </small>
@@ -567,7 +595,9 @@ Estimated Price: $${price}
               <p className="fine-print">
                 Final availability and pricing are confirmed by the provider.
                 Apostille processing times depend on document eligibility and
-                public agency processing.
+                public agency processing. The advertised 24-hour turnaround is
+                not guaranteed and depends on eligibility and government
+                processing.
               </p>
             </div>
           )}
@@ -627,83 +657,23 @@ Estimated Price: $${price}
               </li>
               <li className="flex items-center gap-3">
                 <Phone size={18} className="text-[var(--burgundy)]" />
-                <div className="flex flex-col">
-                  <a
-                    href="tel:4155230179"
-                    className="hover:text-[var(--burgundy)] transition-colors"
-                  >
-                    (415) 523-0179
-                  </a>
-                  <a
-                    href="tel:6502911514"
-                    className="hover:text-[var(--burgundy)] transition-colors"
-                  >
-                    (650) 291-1514
-                  </a>
-                </div>
+                <a
+                  href={CONTACT_PHONE_HREF}
+                  className="hover:text-[var(--burgundy)] transition-colors"
+                >
+                  {CONTACT_PHONE}
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail size={18} className="text-[var(--burgundy)]" />
                 <a
-                  href="mailto:ilazo@changemtg.com"
+                  href={`mailto:${CONTACT_EMAIL}`}
                   className="hover:text-[var(--burgundy)] transition-colors"
                 >
-                  ilazo@changemtg.com
+                  {CONTACT_EMAIL}
                 </a>
               </li>
             </ul>
-
-            {/* Social Icons */}
-            <div className="flex items-center gap-4 mt-8">
-              <a
-                href="https://www.linkedin.com/company/change-home-mortgage"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-[#0077b5] text-white flex items-center justify-center transition-transform hover:scale-110"
-              >
-                <span className="[&>svg]:h-5 [&>svg]:w-5">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
-                    viewBox="0 0 448 512"
-                  >
-                    <path d="M100.3 448H7.4V148.9h92.9zM53.8 108.1C24.1 108.1 0 83.5 0 53.8a53.8 53.8 0 0 1 107.6 0c0 29.7-24.1 54.3-53.8 54.3zM447.9 448h-92.7V302.4c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7V448h-92.8V148.9h89.1v40.8h1.3c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3V448z" />
-                  </svg>
-                </span>
-              </a>
-              <a
-                href="https://www.instagram.com/changemtg/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-[#c13584] text-white flex items-center justify-center transition-transform hover:scale-110"
-              >
-                <span className="[&>svg]:h-5 [&>svg]:w-5">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
-                    viewBox="0 0 448 512"
-                  >
-                    <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" />
-                  </svg>
-                </span>
-              </a>
-              <a
-                href="https://www.facebook.com/ChangeHomeMortgage"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-[#1877f2] text-white flex items-center justify-center transition-transform hover:scale-110"
-              >
-                <span className="[&>svg]:h-5 [&>svg]:w-5">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
-                    viewBox="0 0 320 512"
-                  >
-                    <path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z" />
-                  </svg>
-                </span>
-              </a>
-            </div>
           </div>
 
           {/* Right: Visual / Map placeholder */}

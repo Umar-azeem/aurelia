@@ -10,12 +10,11 @@ export default function PlaceAnOrder() {
           <h1>
             Place an <em>order.</em>
           </h1>
-          <p>Five simple steps to help us understand what you need.</p>
+          <p>Tell us what you need — we'll confirm timing, location, and document requirements.</p>
         </div>
-        
+
         {/* The form component handles everything */}
         <OrderForm />
-        
       </main>
     </PageFrame>
   );

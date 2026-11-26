@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/terms", label: "Terms of Service" },
 ];
 
+
 function Roll({ children }: { children: string }) {
   return (
     <span className="roll" data-text={children}>
