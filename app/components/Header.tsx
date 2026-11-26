@@ -12,7 +12,6 @@ const LINKS = [
   { href: "/terms", label: "Terms of Service" },
 ];
 
-
 function Roll({ children }: { children: string }) {
   return (
     <span className="roll" data-text={children}>
@@ -64,6 +63,12 @@ export default function Header() {
     if (!el) return;
     el.style.setProperty("--ry", "0deg");
     el.style.setProperty("--rx", "0deg");
+  };
+
+  // Close the mobile <details> menu when a link is clicked
+  const closeMenu = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const details = e.currentTarget.closest("details");
+    if (details) details.removeAttribute("open");
   };
 
   return (
@@ -167,11 +172,20 @@ export default function Header() {
         </summary>
         <nav aria-label="Mobile">
           {LINKS.map((l, i) => (
-            <Link key={l.href} href={l.href} style={{ ["--i" as string]: i }}>
+            <Link
+              key={l.href}
+              href={l.href}
+              style={{ ["--i" as string]: i }}
+              onClick={closeMenu}
+            >
               {l.label}
             </Link>
           ))}
-          <Link href="/place-an-order" style={{ ["--i" as string]: LINKS.length }}>
+          <Link
+            href="/place-an-order"
+            style={{ ["--i" as string]: LINKS.length }}
+            onClick={closeMenu}
+          >
             Place an Order
           </Link>
         </nav>
