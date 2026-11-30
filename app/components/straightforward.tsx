@@ -9,21 +9,21 @@ function Straightforward() {
       <div className="flex flex-col md:flex-row items-center gap-12 w-full p-10">
 
         {/* LEFT — Image */}
-        <div className="relative w-full md:w-1/3 aspect-[4/5] overflow-hidden border-2 border-[var(--line)]">
-          <Image
-            src="/notary-editorial.png"
-            alt="Fountain pen and burgundy wax seal on warm ivory stationery"
-            fill
-            priority
-            sizes="(max-width: 300px) 30vw, 20vw"
-            className="object-cover"
-          />
-          <div className="image-caption">
-            <span>01 / 03</span>
-            <span>AUTHENTIC. PERSONAL. PRECISE.</span>
-          </div>
-        </div>
-
+        <div className="relative w-full md:w-1/3 overflow-hidden border-2 border-[var(--line)]">
+  <Image
+    src="/img/cp24.png"
+    alt="Fountain pen and burgundy wax seal on warm ivory stationery"
+    width={800}
+    height={1000}
+    priority
+    sizes="(max-width: 768px) 100vw, 33vw"
+    className="w-full h-auto object-cover"
+  />
+  <div className="image-caption">
+    <span>01 / 03</span>
+    <span>AUTHENTIC. PERSONAL. PRECISE.</span>
+  </div>
+</div>
         {/* RIGHT — Copy */}
         <div className="w-full md:w-1/2">
           <Eyebrow>STRAIGHTFORWARD PRICING</Eyebrow>

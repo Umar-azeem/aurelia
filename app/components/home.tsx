@@ -10,74 +10,73 @@ import Hero from "./Hero";
 import Wehelp from "./wehelp";
 import Fewstep from "./fewstep";
 import Straightforward from "./straightforward";
+import Image from "next/image";
+import Doc from "./doc";
 
 export default function Home() {
   return (
     <PageFrame>
       <main>
         <Hero />
-        <section className="intro-strip">
-          <p>
-            DOCUMENTS DESERVE A<br />
-            <em>PERSONAL TOUCH.</em>
-          </p>
-          <span className="intro-rule" />
-          <p>
-            From a single signature to international document authentication, we
-            make every step feel considered.
-          </p>
-          <span className="intro-number">01 — 06</span>
-        </section>
+       <Doc />
         <Wehelp />
         <section className="why-section">
-          <div className="why-title">
-            <Eyebrow>THE AURELIA DIFFERENCE</Eyebrow>
-            <h2>
-              Professional care.
-              <br/>
-              <em>Personal by nature.</em>
-            </h2>
-            <p>
-              Because important paperwork should feel less complicated, and a
-              lot more human.
-            </p>
-          </div>
-          <div className="why-list">
-            <article>
-              <span>01</span>
-              <div>
-                <h3>We come to you</h3>
-                <p>
-                  Your home, office, or hospital across San Francisco and San
-                  Mateo Counties.
-                </p>
-              </div>
-              <MapPin />
-            </article>
-            <article>
-              <span>02</span>
-              <div>
-                <h3>We speak your language</h3>
-                <p>
-                  Friendly service in English, Español, and Русский—so the
-                  details are always clear.
-                </p>
-              </div>
-              <Languages />
-            </article>
-            <article>
-              <span>03</span>
-              <div>
-                <h3>Your time matters</h3>
-                <p>
-                  Same-day appointments and flexible scheduling, from early
-                  morning through late evening.
-                </p>
-              </div>
-              <Clock3 />
-            </article>
-          </div>
-        </section>
+  <div className="why-image  border-2 border-cream">
+    <img
+      src="/img/cp24.png"
+      alt="Professional care, personal by nature"
+    />
+  </div>
+  <div className="why-content">
+    <div className="why-title">
+      <Eyebrow>THE AURELIA DIFFERENCE</Eyebrow>
+      <h2>
+        Professional care.
+        <br />
+        <em>Personal by nature.</em>
+      </h2>
+      <p>
+        Because important paperwork should feel less complicated, and a lot
+        more human.
+      </p>
+    </div>
+    <div className="why-list">
+      <article>
+        <span>01</span>
+        <div>
+          <h3>We come to you</h3>
+          <p>
+            Your home, office, or hospital across San Francisco and San Mateo
+            Counties.
+          </p>
+        </div>
+        <MapPin />
+      </article>
+      <article>
+        <span>02</span>
+        <div>
+          <h3>We speak your language</h3>
+          <p>
+            Friendly service in English, Español, and Русский—so the details
+            are always clear.
+          </p>
+        </div>
+        <Languages />
+      </article>
+      <article>
+        <span>03</span>
+        <div>
+          <h3>Your time matters</h3>
+          <p>
+            Same-day appointments and flexible scheduling, from early morning
+            through late evening.
+          </p>
+        </div>
+        <Clock3 />
+      </article>
+    </div>
+  </div>
+</section>
         <Fewstep/>
         <section className="areas-band">
           <div>

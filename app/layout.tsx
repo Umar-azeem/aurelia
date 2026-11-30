@@ -33,6 +33,7 @@ export const viewport: Viewport = {
   themeColor: '#f8f5ef',
 }
 
+
 export default function RootLayout({
   children,
 }: Readonly<{

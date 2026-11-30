@@ -32,7 +32,7 @@ export default function ServiceTimes() {
             {/* Editorial Banner Image */}
             <div className="relative w-full md:w-[400px] h-62 overflow-hidden border border-[var(--line)] anim-fade-up hidden md:block">
               <Image
-                src="/notary-editorial.png"
+                src="cp24.png"
                 alt="Notary appointment scheduling"
                 fill
                 sizes="320px"
