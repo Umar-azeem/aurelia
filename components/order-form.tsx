@@ -14,6 +14,7 @@ import {
   Phone,
   Mail,
 } from "lucide-react";
+import { CldUploadWidget } from "next-cloudinary";
 import { Eyebrow } from "@/components/site-shell";
 
 const CONTACT_EMAIL = "irina.notary@gmail.com";
@@ -40,6 +41,11 @@ type FormValues = {
   notes: string;
 };
 
+type UploadedFile = {
+  name: string;
+  url: string;
+};
+
 const initial: FormValues = {
   service: "",
   name: "",
@@ -61,28 +67,30 @@ const initial: FormValues = {
 export function OrderForm() {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(initial);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<UploadedFile[]>([]);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const set = (key: keyof FormValues, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
 
-  const updateFiles = (list: FileList | null) => {
-    if (!list) return;
-    const next = Array.from(list);
-    const valid = next.filter(
-      (file) =>
-        ["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(
-          file.type,
-        ) && file.size <= 10 * 1024 * 1024,
-    );
-    if (valid.length !== next.length)
-      setError("Choose PDF, JPG, PNG, or WEBP files up to 10 MB each.");
-    else {
+  const handleUploadSuccess = (result: any) => {
+    console.log("Cloudinary upload result:", result); // Check your browser console!
+    
+    if (result?.info && typeof result.info !== "string") {
+      const newFile: UploadedFile = {
+        name: result.info.original_filename || "document",
+        url: result.info.secure_url,
+      };
+      setFiles((current) => [...current, newFile].slice(0, 5));
+      setUploading(false);
       setError("");
-      setFiles((current) => [...current, ...valid].slice(0, 5));
     }
+  };
+
+  const removeFile = (index: number) => {
+    setFiles((current) => current.filter((_, i) => i !== index));
   };
 
   const canContinue = () => {
@@ -99,9 +107,11 @@ export function OrderForm() {
         : !form.country || !form.docType || !form.pickup || !form.delivery)
     )
       return false;
-    // Apostille requires the signature page to be attached
+    
+    // If Apostille, they MUST upload a file
     if (step === 3 && form.service === "Apostille" && files.length === 0)
       return false;
+      
     return true;
   };
 
@@ -126,6 +136,13 @@ export function OrderForm() {
         : 100;
 
   const submit = () => {
+    // 1. Check if files exist. If they do, create a list of links.
+    const fileLinks =
+      files.length > 0
+        ? files.map((f) => `- ${f.name}: ${f.url}`).join("\n")
+        : "None";
+
+    // 2. Inject the links into the email body
     const emailBody = `
 New Order Request
 ---------------------------------
@@ -143,19 +160,19 @@ ${
 }
 
 Notes: ${form.notes || "None"}
-Attachments: ${
-      files.length
-        ? `${files.length} file(s) selected (Note: User must manually attach these in their email client)`
-        : "None"
-    }
+
+--- ATTACHED DOCUMENT LINKS ---
+${fileLinks}
 
 Estimated Price: $${price}
 ---------------------------------
     `.trim();
 
+    // 3. Open the email app
     const mailtoLink = `mailto:${CONTACT_EMAIL}?subject=New Order: ${
       form.service
     } for ${form.name}&body=${encodeURIComponent(emailBody)}`;
+    
     window.location.href = mailtoLink;
     setSubmitted(true);
   };
@@ -171,7 +188,7 @@ Estimated Price: $${price}
         </p>
         <h2>Thank you, {form.name.split(" ")[0]}.</h2>
         <p>
-          Your email client has been opened with your order details addressed to{" "}
+          Your email client has been opened with your order details and document links addressed to{" "}
           <strong>{CONTACT_EMAIL}</strong>.
           <br />
           <br />
@@ -184,8 +201,7 @@ Estimated Price: $${price}
         <div className="notice mt-6">
           <ShieldCheck size={18} />
           <span>
-            <strong>Reminder:</strong> Because this is a web form, you must
-            manually attach your documents to the email before sending it.
+            <strong>Note:</strong> Your document links have been included in the email body. Just click <strong>Send</strong> in your email app.
           </span>
         </div>
         <Link className="button button-dark mt-6" href="/">
@@ -209,8 +225,7 @@ Estimated Price: $${price}
           <div className="order-aside-note">
             <ShieldCheck size={18} />
             <span>
-              Your information will be compiled into an email draft sent
-              securely to our team.
+              Your information and document links will be compiled into an email draft sent securely to our team.
             </span>
           </div>
           <p className="aside-contact">
@@ -346,7 +361,7 @@ Estimated Price: $${price}
               </p>
               <h2>
                 {form.service === "Mobile Notary"
-                  ? "Let’s find a time."
+                  ? "Let's find a time."
                   : "Tell us about your documents."}
               </h2>
               <p className="form-intro">
@@ -494,45 +509,60 @@ Estimated Price: $${price}
                   </>
                 ) : (
                   <>
-                    Upload any documents you’d like us to review ahead of your
+                    Upload any documents you'd like us to review ahead of your
                     appointment. A scanned copy or clear photo is fine.
                   </>
                 )}
               </p>
-              <label className="upload-box">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                  multiple
-                  onChange={(e) => updateFiles(e.target.files)}
-                />
-                <span className="upload-icon">
-                  <Upload />
-                </span>
-                <strong>
-                  {form.service === "Apostille"
-                    ? "Upload the signature page"
-                    : "Choose files or drag them here"}
-                </strong>
-                <small>
-                  PDF, JPG, PNG, WEBP · up to 10 MB each · 5 files max
-                </small>
-              </label>
+
+              <div className="upload-box">
+                <CldUploadWidget
+                  uploadPreset="aurelia_unsigned"
+                  onSuccess={handleUploadSuccess}
+                  onOpen={() => setUploading(true)}
+                  onClose={() => setUploading(false)}
+                >
+                  {({ open }) => (
+                    <button
+                      type="button"
+                      onClick={() => open()}
+                      disabled={uploading}
+                      className="flex flex-col items-center gap-1 bg-transparent border-0 cursor-pointer p-0"
+                    >
+                      <span className="upload-icon">
+                        <Upload />
+                      </span>
+                      <strong>
+                        {uploading
+                          ? "Uploading..."
+                          : form.service === "Apostille"
+                            ? "Upload the signature page"
+                            : "Upload files"}
+                      </strong>
+                      <small>PDF, JPG, PNG, WEBP · up to 5 files</small>
+                    </button>
+                  )}
+                </CldUploadWidget>
+              </div>
+
               {files.length > 0 && (
                 <ul className="file-list">
                   {files.map((file, index) => (
-                    <li key={`${file.name}-${index}`}>
+                    <li key={`${file.url}-${index}`}>
                       <FileText size={16} />
                       <span>{file.name}</span>
-                      <small>{(file.size / 1024 / 1024).toFixed(1)} MB</small>
+                      <a
+                        href={file.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[var(--burgundy)] underline text-xs"
+                      >
+                        View
+                      </a>
                       <button
                         type="button"
                         aria-label={`Remove ${file.name}`}
-                        onClick={() =>
-                          setFiles((current) =>
-                            current.filter((_, i) => i !== index),
-                          )
-                        }
+                        onClick={() => removeFile(index)}
                       >
                         <X size={15} />
                       </button>
@@ -540,12 +570,11 @@ Estimated Price: $${price}
                   ))}
                 </ul>
               )}
+
               <div className="notice">
                 <ShieldCheck size={18} />
                 <span>
-                  <strong>Note:</strong> Because this form opens your email app,
-                  you will need to manually attach these files to the email
-                  before sending.
+                  <strong>Note:</strong> Your files are uploaded securely. The links will be included in the email.
                 </span>
               </div>
             </div>
@@ -585,7 +614,7 @@ Estimated Price: $${price}
                 />
                 <Review
                   label="Attachments"
-                  value={files.length ? `${files.length} file(s)` : "None"}
+                  value={files.length ? `${files.length} file(s) uploaded` : "None"}
                 />
                 <div className="review-total">
                   <span>Estimated service price</span>
@@ -645,7 +674,6 @@ Estimated Price: $${price}
       {/* CONTACT & LOCATION SECTION */}
       <section className="max-w-[1080px] mx-auto mt-20 reveal">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 bg-[#fdfbf7] border border-[#e9e2d7] p-8 md:p-12">
-          {/* Left: Details */}
           <div>
             <Eyebrow>GET IN TOUCH</Eyebrow>
             <h2 className="mb-6 font-serif text-3xl">San Francisco</h2>
@@ -676,7 +704,6 @@ Estimated Price: $${price}
             </ul>
           </div>
 
-          {/* Right: Visual / Map placeholder */}
           <div className="bg-[var(--paper-deep)] border border-[var(--line)] flex flex-col items-center justify-center p-8 text-center min-h-[250px] anim-fade-left">
             <MapPin size={32} className="text-[var(--gold)] mb-4" />
             <h3 className="text-xl mb-2">Serving the Bay Area</h3>
